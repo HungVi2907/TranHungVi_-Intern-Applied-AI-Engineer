@@ -1,0 +1,78 @@
+[
+    {
+        "id": "T01",
+        "subtotal": 0,
+        "shipping": 30000
+    },
+    {
+        "id": "T02",
+        "subtotal": 460000,
+        "shipping": 30000
+    },
+    {
+        "id": "T03",
+        "subtotal": 460001,
+        "shipping": 30000
+    },
+    {
+        "id": "T04",
+        "subtotal": 727272,
+        "shipping": 30000
+    },
+    {
+        "id": "T05",
+        "subtotal": 727273,
+        "shipping": 30000
+    },
+    {
+        "id": "T06",
+        "subtotal": 989999,
+        "shipping": 30000
+    },
+    {
+        "id": "T07",
+        "subtotal": 990000,
+        "shipping": 30000
+    },
+    {
+        "id": "T08",
+        "subtotal": 1000000000,
+        "shipping": 1000000000
+    },
+    {
+        "id": "T09",
+        "subtotal": 500000,
+        "shipping": 0,
+        "note": "extra field"
+    },
+    {
+        "id": "T10",
+        "subtotal": -1,
+        "shipping": 30000
+    },
+    {
+        "id": "T11",
+        "subtotal": 1000000001,
+        "shipping": 30000
+    },
+    {
+        "id": "T12",
+        "subtotal": true,
+        "shipping": 30000
+    },
+    {
+        "id": "T13",
+        "subtotal": "100000",
+        "shipping": 30000
+    },
+    {
+        "id": "T14",
+        "subtotal": 100000,
+        "shipping": null
+    },
+    {
+        "id": "T15",
+        "subtotal": 100000.5,
+        "shipping": 30000
+    }
+]

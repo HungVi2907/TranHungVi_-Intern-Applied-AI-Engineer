@@ -1,0 +1,40 @@
+Report
+    - The dataset initially contained 50 orders, of which 20 were valid and 30 were excluded.
+    - The exclusion reasons were:
+        - DUPLICATE (5)
+        - STATUS (22)
+        - MISSING_AMOUNT (1)
+        - NEGATIVE_AMOUNT (1)
+        - CURRENCY (1).
+    - Each excluded order was assigned only one reason according to the specified priority. Orders with an amount of zero were retained if they met all other validation criteria. USD transactions were converted to VND using the exchange rate of 1 USD = 24,300 VND.
+
+Revenue Analysis
+    - The total revenue from valid orders was 10,018,900 VND. 
+    - Customer C02 generated the highest revenue, with 2,480,000 VND.
+
+Business Insights and Limitations
+
+    - The initial report contained errors because it summed the entire amount column without excluding invalid orders or converting USD to VND. Furthermore, higher revenue does not necessarily indicate higher profit.
+    - Profitability and budget allocation decisions cannot be determined from the current dataset due to insufficient information.
+    - Additional data fields are required, for examples:
+        + Cost information:
+            - product_cost
+            - shipping_cost
+            - operational_cost
+            - marketing_cost
+            - customer_acquisition_cost
+
+        + Customer information:
+            - customer_lifetime_value
+            - customer_segment
+            - customer_retention_rate
+        
+        + Business information:
+            - profit_margin
+            - campaign_cost
+            - campaign_revenue
+            - campaign_roi.
+
+Result Reconciliation
+    - The results were reconciled by verifying that the 50 original orders equal 20 valid orders plus 30 excluded orders, that no duplicate order_id values remain in the cleaned dataset, and that all valid revenue values are non-negative integers. The total revenue also matches the sum of revenue grouped by customer in summary.json.
+    - These checks ensure consistency across clean.csv, excluded.csv, and summary.json.
