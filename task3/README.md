@@ -59,3 +59,5 @@ All other validation rules (integer type, `[0; 1e9]` range, rejecting bool/strin
 - `checkout.py` — the v2 program (changed lines are marked `[v2]`).
 - `test_checkout.py` — the test suite (dynamically imports v1 from `../task2` for regression comparison).
 - `sample_v2.json` — the brief's sample input.
+- `data_output_sample_v2.json` — actual output of `python checkout.py sample_v2.json`.
+- `input_test_v2.json` / `output_test_v2.json` — a 10-element edge-case input and its actual output (v2-specific: eligible-based discount, `0 ≤ eligible ≤ subtotal` validation, free shipping on subtotal, and the `eligible == subtotal` regression case).

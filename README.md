@@ -28,14 +28,17 @@ A03/
 ├── task2/                  # Task 2 (v1)
 │   ├── checkout.py         # v1 program
 │   ├── test_checkout.py    # Automated test suite (12 tests)
-│   ├── sample_v1.json      # Sample input
-│   ├── data_input_test_v1.json / data_output_test_v1.json
+│   ├── sample_v1.json      # Brief's sample input
+│   ├── data_output_sample_v1.json  # Actual run output of sample_v1.json
+│   ├── input_test_v1.json / output_test_v1.json  # 15-element edge-case fixture + output
 │   └── README.md
 │
 └── task3/                  # Task 3 (v2)
     ├── checkout.py         # v2 program (adds eligible)
     ├── test_checkout.py    # Automated test suite (22 tests, incl. regression)
-    ├── sample_v2.json      # Sample input
+    ├── sample_v2.json      # Brief's sample input
+    ├── data_output_sample_v2.json  # Actual run output of sample_v2.json
+    ├── input_test_v2.json / output_test_v2.json  # 10-element edge-case fixture + output
     └── README.md
 ```
 

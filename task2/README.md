@@ -67,4 +67,5 @@ The brief requires unique ids. If an id appears more than once, **every** elemen
 - `checkout.py` — the program.
 - `test_checkout.py` — the test suite.
 - `sample_v1.json` — the brief's sample input.
-- `data_input_test_v1.json` / `data_output_test_v1.json` — an input/output pair used by the tests.
+- `data_output_sample_v1.json` — actual output of `python checkout.py sample_v1.json`.
+- `input_test_v1.json` / `output_test_v1.json` — a 15-element edge-case input and its actual output (discount boundaries, the 80,000 cap, free-shipping threshold, out-of-range/negative amounts, and type rejection: bool, string, null, decimal).
