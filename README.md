@@ -92,4 +92,12 @@ cd task3 && python -m unittest test_checkout -v
 
 ## Note on AI usage
 
-AI (Claude Code) was used to draft the code scaffolding, test suites, and these README files. All business logic was reviewed against the brief and verified with the tests/reconciliation above; actual run results are included in each folder.
+My workflow followed these steps:
+
+1. **Read the brief** — I read the assignment first to pin down what each task requires and which resources are allowed.
+2. **Analyze each task** — for every task I identified the problems and worked out a solution myself.
+3. **Discuss with AI** — I then discussed my approach with AI (Claude Code) to get additional perspectives and sanity-check the edge cases.
+4. **Implement & test** — I implemented the solution and wrote/ran the tests.
+5. **Conclude** — I reviewed the results against the brief and drew the final conclusions.
+
+In short, AI was used as a thinking partner and to help draft code, tests, and documentation — not as a replacement for understanding the problem. All business logic was decided and reviewed by me against the brief, and every result was verified with the tests/reconciliation described above; actual run outputs are included in each folder.
