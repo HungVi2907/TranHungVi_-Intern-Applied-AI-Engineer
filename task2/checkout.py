@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-
-
+Checkout system for processing orders.
 """
 import json
 import sys
