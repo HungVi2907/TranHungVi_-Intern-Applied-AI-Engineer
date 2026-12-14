@@ -4,17 +4,28 @@ Read `orders.csv`, apply the business rules, and emit cleaned data plus a correc
 
 ## How to run
 
-Open the notebook and Run All:
+Run the CLI script from **any** directory (paths are resolved relative to `task1.py`, not the current working directory):
+
+```bash
+python task1/task1.py
+# Or specify custom paths:
+python task1/task1.py --input path/to/orders.csv --output-dir path/to/outputs
+```
+
+Or open the notebook (which imports `task1.py` and presents the results) and Run All:
 
 ```bash
 jupyter notebook task1/task1.ipynb   # or open with VS Code / JupyterLab
 ```
 
-The notebook has 3 cells:
+## Run the tests
 
-1. Defines `process_orders(input_path, output_dir)`.
-2. Runs it on `../orders.csv` and writes the 3 result files.
-3. Reconciliation `assert`s (if they run without error, the data is consistent).
+```bash
+cd task1
+python -m unittest test_task1 -v
+```
+
+Current status: **7/7 tests pass**, covering summary metrics, exclusion priority (`O012`), zero amount (`O030`), USD conversion (`O006`), whitespace/case handling, non-integer amount error reporting, and running `task1.py` from another directory.
 
 Pre-computed results are in `task1/outputs/`.
 
@@ -28,6 +39,12 @@ Pre-computed results are in `task1/outputs/`.
 - Each excluded row gets **one** reason by priority:
   `DUPLICATE → STATUS → MISSING_AMOUNT → NEGATIVE_AMOUNT → CURRENCY`.
 
+## Assumptions & error handling
+
+- `orders.csv` is read with `dtype=str, keep_default_na=False` so `amount` is never coerced to float by pandas; empty/whitespace-only `amount` is treated as `MISSING_AMOUNT`.
+- `status` and `currency` are normalized with `.strip()` before comparison, while keeping **case-sensitivity** (e.g. `" COMPLETED "` is valid, `"completed"` is excluded as `STATUS`).
+- Non-integer or malformed `amount` values (e.g. `"1.5"`, `"abc"`) raise a `ValueError` with the CSV row number and `order_id`: the brief has no exclusion reason code for this case, so the script stops rather than silently excluding the row.
+
 ## Output files (`outputs/`)
 
 | File | Contents |
@@ -39,7 +56,7 @@ Pre-computed results are in `task1/outputs/`.
 
 ## Actual results
 
-- Total **50 orders** → **20 valid**, **30 excluded**.
+- Total **50 input rows** (representing only **45 distinct `order_id`s**) → **20 valid**, **30 excluded**.
 - Exclusion reasons: `STATUS` (22), `DUPLICATE` (5), `MISSING_AMOUNT` (1), `NEGATIVE_AMOUNT` (1), `CURRENCY` (1).
 - **Valid revenue: 10,018,900 VND**.
 - Top customer: **C02 — 2,480,000 VND**.
@@ -49,9 +66,9 @@ Pre-computed results are in `task1/outputs/`.
 The draft reported 50 orders and **23,300,146 VND** because it **summed the raw `amount` column** without:
 
 1. Excluding invalid orders (duplicates, non-`COMPLETED`, missing/negative amounts, unsupported currency).
-2. Converting USD to VND (it mixed two currencies in one sum).
+2. Converting USD to VND (it mixed currencies in one sum — for example, summing **200 EUR** and **23 USD** as if they were VND).
 
-It also concluded "highest revenue = highest profit → give the entire promotion budget to that customer", which is **unsupported**: revenue is not profit.
+It also concluded "highest revenue = highest profit → give the entire promotion budget to that customer", which is **unsupported**: revenue is not profit. Moreover, **C02 (2.48M VND)** only leads **C01 (1.91M VND)** by ~570k VND, so even on revenue alone there is no sufficient basis to allocate the entire budget to a single customer.
 
 ## Can profit / budget allocation be determined?
 

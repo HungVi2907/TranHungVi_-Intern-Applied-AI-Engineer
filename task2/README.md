@@ -23,7 +23,7 @@ cd task2
 python -m unittest test_checkout -v
 ```
 
-Current status: **12/12 tests pass**. The suite covers discount thresholds, the 80,000 cap, free shipping, the total formula, type validation, arrays containing invalid elements, duplicate `id`, and the CLI interface (file + stdin).
+Current status: **14/14 tests pass**. The suite covers discount thresholds, the 80,000 cap, free shipping, the total formula, type validation, `id` validation (empty/whitespace, non-string/missing returning `null`), arrays containing invalid elements, duplicate `id`, and the CLI interface (file, stdin, non-UTF-8 exit code 1).
 
 ## Business rules
 
@@ -35,7 +35,9 @@ Current status: **12/12 tests pass**. The suite covers discount thresholds, the 
 
 ## Input validation
 
-- `id`: string, **unique** within the array.
+- `id`: non-empty string (empty or whitespace-only strings are rejected as `INVALID_INPUT`), **unique** within the array.
+- If `id` is missing or not a string (e.g., number, object, list, boolean, `null`), the error output returns `"id": null` instead of echoing the raw value.
+- Non-UTF-8 input files/streams fail cleanly with an error message on `stderr` and exit code `1`.
 - `subtotal`, `shipping`: integers in `[0; 1,000,000,000]`.
 - **Rejects** `bool` (even though `True/False` are `int` in Python — the code uses `type(x) is int`), strings, `null`, and decimals.
 - Extra fields → ignored.

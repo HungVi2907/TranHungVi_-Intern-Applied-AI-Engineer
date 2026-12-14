@@ -19,12 +19,12 @@ cd task3
 python -m unittest test_checkout -v
 ```
 
-Current status: **22/22 tests pass**, covering:
+Current status: **25/25 tests pass**, covering:
 
 1. v2 behavior: discount based on `eligible`; shipping/total based on `subtotal`.
-2. Validation of the new `eligible` field.
+2. Validation of the new `eligible` field and `id` edge cases (empty/whitespace, non-string/missing returning `null`).
 3. **Regression:** when `eligible == subtotal`, v2 produces exactly the same output as v1.
-4. Rules inherited from v1 (duplicate `id`, array handling, CLI).
+4. Rules inherited from v1 (duplicate `id`, array handling, CLI including non-UTF-8 exit code 1).
 
 ## Changes from v1
 
@@ -43,7 +43,11 @@ In short: **all conditions and discounts** (including a combined cap if a vouche
 - Checked **after** `subtotal` so the comparison is always between two valid integers.
 - Violation → `{"id": ..., "error": "INVALID_INPUT"}`.
 
-All other validation rules (integer type, `[0; 1e9]` range, rejecting bool/string/null/float, `id` as a unique string, one invalid element not stopping the array) are unchanged from v1.
+All other validation rules (integer type, `[0; 1e9]` range, rejecting bool/string/null/float, `id` as a non-empty unique string with `"id": null` when missing/non-string, one invalid element not stopping the array, non-UTF-8 returning exit code 1) are unchanged from v1.
+
+### Standalone structure
+
+`task3/checkout.py` intentionally stays self-contained rather than importing from `task2` or a shared `common/` module, so both `task2/` and `task3/` can be run directly from their own folders without `PYTHONPATH` or `sys.path` workarounds.
 
 ## Formats
 

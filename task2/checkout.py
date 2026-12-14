@@ -28,14 +28,19 @@ def is_valid_amount(value):
 
 
 def calculate(order):
-    """Process a single order. Never raises an exception."""
+    """Process a single order.
+
+    Returns an error result for any invalid input instead of raising an exception.
+    """
     if not isinstance(order, dict):
         return {"id": None, "error": INVALID}
 
     order_id = order.get("id")
 
-    # id must be a string
+    # id must be a non-empty string; non-string or missing id returns null.
     if not isinstance(order_id, str):
+        return {"id": None, "error": INVALID}
+    if not order_id.strip():
         return {"id": order_id, "error": INVALID}
 
     subtotal = order.get("subtotal")
@@ -100,7 +105,7 @@ def main():
                 data = json.load(f)
         else:
             data = json.load(sys.stdin)
-    except (OSError, json.JSONDecodeError) as e:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
         print(f"Failed to read input: {e}", file=sys.stderr)
         return 1
 

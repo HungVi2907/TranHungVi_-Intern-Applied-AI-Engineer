@@ -1,4 +1,5 @@
 /.venv
+/task1/__pycache__/
 /task2/__pycache__/
 
 /task3/__pycache__/

@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 
 from checkout import calculate, process
@@ -82,10 +83,24 @@ class TestInvalidOrders(unittest.TestCase):
                 self.assertEqual(calculate(order), err(order["id"]))
 
     def test_non_string_id(self):
+        for bad_id in [123, {"a": 1}, [1, 2], None, True]:
+            with self.subTest(id=bad_id):
+                self.assertEqual(
+                    calculate({"id": bad_id, "subtotal": 100000, "shipping": 0}),
+                    err(None),
+                )
         self.assertEqual(
-            calculate({"id": 123, "subtotal": 100000, "shipping": 0}),
-            err(123),
+            calculate({"subtotal": 100000, "shipping": 0}),
+            err(None),
         )
+
+    def test_empty_or_whitespace_id(self):
+        for empty_id in ["", "   ", "\t\n"]:
+            with self.subTest(id=repr(empty_id)):
+                self.assertEqual(
+                    calculate({"id": empty_id, "subtotal": 100000, "shipping": 0}),
+                    err(empty_id),
+                )
 
     def test_non_object_elements(self):
         for element in [123, "abc", None, [1, 2]]:
@@ -156,6 +171,17 @@ class TestCommandLine(unittest.TestCase):
     def test_broken_json(self):
         proc = self.run_program(stdin="[{bad json")
         self.assertEqual(proc.returncode, 1)
+
+    def test_non_utf8_input_file(self):
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            tmp.write(b"\xff\xfe\xfd")
+            tmp_path = tmp.name
+        try:
+            proc = self.run_program([tmp_path])
+            self.assertEqual(proc.returncode, 1)
+            self.assertTrue(proc.stderr)
+        finally:
+            os.remove(tmp_path)
 
 
 if __name__ == "__main__":

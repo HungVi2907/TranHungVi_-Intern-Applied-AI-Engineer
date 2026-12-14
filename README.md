@@ -21,13 +21,15 @@ A03/
 ├── requirements.txt        # Python dependencies
 │
 ├── task1/                  # Task 1
-│   ├── task1.ipynb         # Processing notebook + reconciliation checks
+│   ├── task1.py            # Processing + reconciliation CLI/module
+│   ├── task1.ipynb         # Presentation notebook (imports task1.py)
+│   ├── test_task1.py       # Automated test suite (7 tests)
 │   ├── outputs/            # Results: clean.csv, excluded.csv, summary.json, report.txt
 │   └── README.md
 │
 ├── task2/                  # Task 2 (v1)
 │   ├── checkout.py         # v1 program
-│   ├── test_checkout.py    # Automated test suite (12 tests)
+│   ├── test_checkout.py    # Automated test suite (14 tests)
 │   ├── sample_v1.json      # Brief's sample input
 │   ├── data_output_sample_v1.json  # Actual run output of sample_v1.json
 │   ├── input_test_v1.json / output_test_v1.json  # 15-element edge-case fixture + output
@@ -35,7 +37,7 @@ A03/
 │
 └── task3/                  # Task 3 (v2)
     ├── checkout.py         # v2 program (adds eligible)
-    ├── test_checkout.py    # Automated test suite (22 tests, incl. regression)
+    ├── test_checkout.py    # Automated test suite (25 tests, incl. regression)
     ├── sample_v2.json      # Brief's sample input
     ├── data_output_sample_v2.json  # Actual run output of sample_v2.json
     ├── input_test_v2.json / output_test_v2.json  # 10-element edge-case fixture + output
@@ -62,7 +64,9 @@ pip install -r requirements.txt
 ## Quick start
 
 ```bash
-# Task 1: open task1/task1.ipynb and Run All (writes clean.csv, excluded.csv, summary.json)
+# Task 1: run CLI from any directory (or open task1/task1.ipynb and Run All)
+python task1/task1.py
+cd task1 && python -m unittest test_task1 -v
 
 # Task 2 (v1)
 python task2/checkout.py task2/sample_v1.json
@@ -75,15 +79,23 @@ cd task3 && python -m unittest test_checkout -v
 
 ## Actual results
 
-- **Task 1:** 50 input rows → **20 valid orders**, **30 excluded**; total valid revenue **10,018,900 VND**; top customer **C02 (2,480,000 VND)**. (The draft report was wrong: it reported 50 orders and 23,300,146 VND by summing the raw `amount` column without filtering or converting currency.)
-- **Task 2 (v1):** 12/12 tests pass.
-- **Task 3 (v2):** 22/22 tests pass (including regression: when `eligible == subtotal`, v2 produces exactly the same output as v1).
+- **Task 1:** 50 input rows (45 distinct `order_id`s) → **20 valid orders**, **30 excluded**; total valid revenue **10,018,900 VND**; top customer **C02 (2,480,000 VND)**; **7/7 tests pass**. (The draft report was wrong: it reported 50 orders and 23,300,146 VND by summing the raw `amount` column without filtering or converting currency.)
+- **Task 2 (v1):** **14/14 tests pass**.
+- **Task 3 (v2):** **25/25 tests pass** (including regression: when `eligible == subtotal`, v2 produces exactly the same output as v1).
 
 ## Assumptions & limitations
 
-- **Task 1:** no missing data is filled in; USD is converted at 1 USD = 24,300 VND; each excluded row is assigned **one** reason by priority: `DUPLICATE → STATUS → MISSING_AMOUNT → NEGATIVE_AMOUNT → CURRENCY`. An amount of 0 is valid. Amounts must be non-negative integers.
-- **Task 2 & 3:** `id` must be a **unique string**. Since the brief requires unique ids, if an id appears more than once then **every** element carrying that id is marked `INVALID_INPUT` (the correct one cannot be determined). `subtotal`/`shipping`/`eligible` must be integers in `[0; 1,000,000,000]`; `bool`, strings, `null`, and decimals are rejected. Extra fields are ignored. A single invalid element never stops processing of the rest of the array.
+- **Task 1:** no missing data is filled in; `orders.csv` is read with `dtype=str, keep_default_na=False` so `amount` is not coerced to float; `status` and `currency` are `.strip()`ped before comparison while preserving case-sensitivity; non-integer/malformed `amount` raises `ValueError` with row number and `order_id` (no reason code exists in the brief, so we stop rather than silently excluding); USD is converted at 1 USD = 24,300 VND; each excluded row is assigned **one** reason by priority: `DUPLICATE → STATUS → MISSING_AMOUNT → NEGATIVE_AMOUNT → CURRENCY`. An amount of 0 is valid.
+- **Task 2 & 3:** `id` must be a **non-empty unique string** (empty/whitespace-only strings are `INVALID_INPUT`; missing or non-string `id` returns `"id": null`). `subtotal`/`shipping`/`eligible` must be integers in `[0; 1,000,000,000]`; `bool`, strings, `null`, and decimals are rejected. Extra fields are ignored. A single invalid element never stops processing of the rest of the array. Non-UTF-8 input exits with code `1`.
 - No UI, database, or cloud deployment (as scoped by the brief). All data is synthetic.
+
+## Design decisions & trade-offs
+
+- **Duplicate `id` rejects ALL elements with that `id`:** when an `id` appears more than once, we cannot determine which element is the intended one, so every element carrying that `id` is marked `INVALID_INPUT`. An alternative would be keeping the first occurrence; the consequence of rejecting all is that one invalid order with a duplicate `id` also causes a valid order sharing that `id` to be rejected.
+- **In v2, `eligible` is strictly required (not defaulted to `subtotal`):** missing `eligible` is rejected as `INVALID_INPUT` rather than silently assuming `eligible = subtotal`, preventing accidental discounts on ineligible items. The trade-off is that legacy v1 requests are rejected (verified by `test_sample_v1_rejected_because_eligible_missing`).
+- **`type(x) is int` instead of `isinstance(x, int)`:** in Python `bool` is a subclass of `int` (`isinstance(True, int)` is `True`), so exact type checking is required to reject booleans.
+- **Integer arithmetic (`* 11 // 100`) instead of `int(x * 0.11)`:** avoids binary floating-point rounding inaccuracies when computing the 11% discount.
+- **Independent `task2/` and `task3/` modules:** `task3/checkout.py` is kept self-contained rather than sharing a `common/` module so each folder can be executed standalone without `PYTHONPATH` or `sys.path` setup.
 
 ## How results were verified
 

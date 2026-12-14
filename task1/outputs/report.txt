@@ -1,5 +1,5 @@
 Report
-    - The dataset initially contained 50 orders, of which 20 were valid and 30 were excluded.
+    - The dataset initially contained 50 rows (representing only 45 distinct order_id values), of which 20 were valid and 30 were excluded.
     - The exclusion reasons were:
         - DUPLICATE (5)
         - STATUS (22)
@@ -11,10 +11,11 @@ Report
 Revenue Analysis
     - The total revenue from valid orders was 10,018,900 VND. 
     - Customer C02 generated the highest revenue, with 2,480,000 VND.
+    - However, C02 (2.48M VND) only leads C01 (1.91M VND) by ~570,000 VND, so even on revenue alone there is no sufficient basis to allocate the entire promotion budget to a single customer.
 
 Business Insights and Limitations
 
-    - The initial report contained errors because it summed the entire amount column without excluding invalid orders or converting USD to VND. Furthermore, higher revenue does not necessarily indicate higher profit.
+    - The initial report contained errors because it summed the entire amount column without excluding invalid orders or converting USD to VND (for example, it summed 200 EUR and 23 USD as if they were VND). Furthermore, higher revenue does not necessarily indicate higher profit.
     - Profitability and budget allocation decisions cannot be determined from the current dataset due to insufficient information.
     - Additional data fields are required, for examples:
         + Cost information:
