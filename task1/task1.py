@@ -48,8 +48,8 @@ def process_orders(input_path, output_dir="."):
         })
 
     for row_number, (_, row) in enumerate(df.iterrows(), start=2):
-        order_id = row["order_id"]
-        if not order_id.strip():
+        order_id = row["order_id"].strip()
+        if not order_id:
             raise ValueError(f"Missing order_id at CSV row {row_number}")
 
         # Rule 1: Duplicate
@@ -104,8 +104,8 @@ def process_orders(input_path, output_dir="."):
                 f"(order_id={order_id})"
             )
 
-        customer_id = row["customer_id"]
-        if not customer_id.strip():
+        customer_id = row["customer_id"].strip()
+        if not customer_id:
             raise ValueError(
                 f"Missing customer_id at CSV row {row_number} "
                 f"(order_id={order_id})"
@@ -161,22 +161,43 @@ def reconcile(input_path, clean_df, excluded_df, summary):
     df = pd.read_csv(input_path, dtype=str, keep_default_na=False)
 
     # 1. Every input row is either valid or excluded
-    assert len(df) == len(clean_df) + len(excluded_df)
+    total_processed = len(clean_df) + len(excluded_df)
+    if len(df) != total_processed:
+        raise ValueError(
+            f"Row count mismatch: input has {len(df)} rows, "
+            f"but clean ({len(clean_df)}) + excluded ({len(excluded_df)}) = {total_processed}"
+        )
 
     # 2. No duplicated order IDs in clean data
-    assert clean_df["order_id"].is_unique
+    if not clean_df["order_id"].is_unique:
+        raise ValueError("Duplicate order_id found in clean_df")
 
     # 3. All valid revenue values are non-negative integers
-    assert (clean_df["revenue_vnd"] >= 0).all()
+    if not (clean_df["revenue_vnd"] >= 0).all():
+        raise ValueError("Negative revenue_vnd found in clean_df")
 
     # 4. Summary revenue matches clean.csv
-    assert summary["revenue_vnd"] == clean_df["revenue_vnd"].sum()
+    clean_revenue_sum = int(clean_df["revenue_vnd"].sum())
+    if summary["revenue_vnd"] != clean_revenue_sum:
+        raise ValueError(
+            f"Revenue mismatch: summary has {summary['revenue_vnd']}, "
+            f"but clean_df sums to {clean_revenue_sum}"
+        )
 
     # 5. Customer revenue must reconcile with total revenue
-    assert sum(summary["revenue_by_customer"].values()) == summary["revenue_vnd"]
+    customer_revenue_sum = sum(summary["revenue_by_customer"].values())
+    if customer_revenue_sum != summary["revenue_vnd"]:
+        raise ValueError(
+            f"Customer revenue sum ({customer_revenue_sum}) "
+            f"does not match summary revenue ({summary['revenue_vnd']})"
+        )
 
     # 6. Exclusion reasons must be valid
-    assert set(excluded_df["reason"]).issubset(ALLOWED_REASONS)
+    invalid_reasons = set(excluded_df["reason"]) - ALLOWED_REASONS
+    if invalid_reasons:
+        raise ValueError(
+            f"Invalid exclusion reason(s) found: {sorted(invalid_reasons)}"
+        )
 
 
 def main():

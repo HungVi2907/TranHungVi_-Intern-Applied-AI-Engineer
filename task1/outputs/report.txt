@@ -11,7 +11,7 @@ Report
 Revenue Analysis
     - The total revenue from valid orders was 10,018,900 VND. 
     - Customer C02 generated the highest revenue, with 2,480,000 VND.
-    - However, C02 (2.48M VND) only leads C01 (1.91M VND) by ~570,000 VND, so even on revenue alone there is no sufficient basis to allocate the entire promotion budget to a single customer.
+    - However, C02 (2,480,000 VND) only leads C01 (1,910,000 VND) by 570,000 VND, so even on revenue alone there is no sufficient basis to allocate the entire promotion budget to a single customer.
 
 Business Insights and Limitations
 

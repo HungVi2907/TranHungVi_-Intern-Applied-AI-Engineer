@@ -12,20 +12,15 @@ python task1/task1.py
 python task1/task1.py --input path/to/orders.csv --output-dir path/to/outputs
 ```
 
-Or open the notebook (which imports `task1.py` and presents the results) and Run All:
-
-```bash
-jupyter notebook task1/task1.ipynb   # or open with VS Code / JupyterLab
-```
-
 ## Run the tests
 
 ```bash
-cd task1
-python -m unittest test_task1 -v
+python -m unittest task1/test_task1.py -v
+# or from inside task1/
+cd task1 && python -m unittest test_task1 -v
 ```
 
-Current status: **7/7 tests pass**, covering summary metrics, exclusion priority (`O012`), zero amount (`O030`), USD conversion (`O006`), whitespace/case handling, non-integer amount error reporting, and running `task1.py` from another directory.
+Current status: **9/9 tests pass**, covering summary metrics, exclusion priority (`O012`), zero amount (`O030`), USD conversion (`O006`), `order_id`/`customer_id` stripping, whitespace/case handling on `status`/`currency`, non-integer amount error reporting, `reconcile()` `ValueError` checks, and running `task1.py` from another directory.
 
 Pre-computed results are in `task1/outputs/`.
 
@@ -42,7 +37,7 @@ Pre-computed results are in `task1/outputs/`.
 ## Assumptions & error handling
 
 - `orders.csv` is read with `dtype=str, keep_default_na=False` so `amount` is never coerced to float by pandas; empty/whitespace-only `amount` is treated as `MISSING_AMOUNT`.
-- `status` and `currency` are normalized with `.strip()` before comparison, while keeping **case-sensitivity** (e.g. `" COMPLETED "` is valid, `"completed"` is excluded as `STATUS`).
+- `order_id`, `customer_id`, `status`, and `currency` are normalized with `.strip()` (before deduplication, comparison, and file output) while keeping **case-sensitivity** (e.g. `" COMPLETED "` is valid, `"completed"` is excluded as `STATUS`).
 - Non-integer or malformed `amount` values (e.g. `"1.5"`, `"abc"`) raise a `ValueError` with the CSV row number and `order_id`: the brief has no exclusion reason code for this case, so the script stops rather than silently excluding the row.
 
 ## Output files (`outputs/`)
@@ -68,7 +63,7 @@ The draft reported 50 orders and **23,300,146 VND** because it **summed the raw 
 1. Excluding invalid orders (duplicates, non-`COMPLETED`, missing/negative amounts, unsupported currency).
 2. Converting USD to VND (it mixed currencies in one sum — for example, summing **200 EUR** and **23 USD** as if they were VND).
 
-It also concluded "highest revenue = highest profit → give the entire promotion budget to that customer", which is **unsupported**: revenue is not profit. Moreover, **C02 (2.48M VND)** only leads **C01 (1.91M VND)** by ~570k VND, so even on revenue alone there is no sufficient basis to allocate the entire budget to a single customer.
+It also concluded "highest revenue = highest profit → give the entire promotion budget to that customer", which is **unsupported**: revenue is not profit. Moreover, **C02 (2,480,000 VND)** only leads **C01 (1,910,000 VND)** by **570,000 VND**, so even on revenue alone there is no sufficient basis to allocate the entire budget to a single customer.
 
 ## Can profit / budget allocation be determined?
 
@@ -80,10 +75,11 @@ It also concluded "highest revenue = highest profit → give the entire promotio
 
 ## Reconciliation
 
-The `assert`s in cell 3 verify:
+`reconcile()` in `task1.py` verifies 6 checks and raises `ValueError` with a clear message on any mismatch:
 
 1. `len(orders) == len(clean) + len(excluded)` (no rows lost).
 2. No duplicate `order_id` remains in `clean.csv`.
 3. Every `revenue_vnd ≥ 0` and is an integer.
 4. `summary.revenue_vnd == sum of revenue_vnd` in `clean.csv`.
 5. `sum of revenue_by_customer == revenue_vnd`.
+6. Every reason in `excluded.csv` is in `{DUPLICATE, STATUS, MISSING_AMOUNT, NEGATIVE_AMOUNT, CURRENCY}`.
